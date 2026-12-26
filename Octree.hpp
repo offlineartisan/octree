@@ -131,12 +131,12 @@ struct L2Distance
     float diff2 = get<1>(p) - get<1>(q);
     float diff3 = get<2>(p) - get<2>(q);
 
-    return diff1 * diff1 + diff2 * diff2 + diff3 * diff3;
+    return static_cast<float>(static_cast<double>(diff1) * diff1 + static_cast<double>(diff2) * diff2 + static_cast<double>(diff3) * diff3);
   }
 
   static inline float norm(float x, float y, float z)
   {
-    return x * x + y * y + z * z;
+    return static_cast<float>(static_cast<double>(x) * x + static_cast<double>(y) * y + static_cast<double>(z) * z);
   }
 
   static inline float sqr(float r)
