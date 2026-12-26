@@ -131,12 +131,12 @@ struct L2Distance
     float diff2 = get<1>(p) - get<1>(q);
     float diff3 = get<2>(p) - get<2>(q);
 
-    return std::pow(diff1, 2) + std::pow(diff2, 2) + std::pow(diff3, 2);
+    return diff1 * diff1 + diff2 * diff2 + diff3 * diff3;
   }
 
   static inline float norm(float x, float y, float z)
   {
-    return std::pow(x, 2) + std::pow(y, 2) + std::pow(z, 2);
+    return x * x + y * y + z * z;
   }
 
   static inline float sqr(float r)
@@ -527,9 +527,9 @@ typename Octree<PointT, ContainerT>::Octant* Octree<PointT, ContainerT>::createO
     octant->isLeaf = false;
 
     const ContainerT& points = *data_;
-    std::vector<uint32_t> childStarts(8, 0);
-    std::vector<uint32_t> childEnds(8, 0);
-    std::vector<uint32_t> childSizes(8, 0);
+    uint32_t childStarts[8] = {0};
+    uint32_t childEnds[8] = {0};
+    uint32_t childSizes[8] = {0};
 
     // re-link disjoint child subsets...
     uint32_t idx = startIdx;
@@ -539,10 +539,9 @@ typename Octree<PointT, ContainerT>::Octant* Octree<PointT, ContainerT>::createO
       const PointT& p = points[idx];
 
       // determine Morton code for each point...
-      uint32_t mortonCode = 0;
-      if (get<0>(p) > x) mortonCode |= 1;
-      if (get<1>(p) > y) mortonCode |= 2;
-      if (get<2>(p) > z) mortonCode |= 4;
+      uint32_t mortonCode = static_cast<uint32_t>(get<0>(p) > x)
+                          | (static_cast<uint32_t>(get<1>(p) > y) << 1)
+                          | (static_cast<uint32_t>(get<2>(p) > z) << 2);
 
       // set child starts and update successors...
       if (childSizes[mortonCode] == 0)
@@ -799,10 +798,9 @@ bool Octree<PointT, ContainerT>::findNeighbor(const Octant* octant, const PointT
   }
 
   // determine Morton code for each point...
-  uint32_t mortonCode = 0;
-  if (get<0>(query) > octant->x) mortonCode |= 1;
-  if (get<1>(query) > octant->y) mortonCode |= 2;
-  if (get<2>(query) > octant->z) mortonCode |= 4;
+  uint32_t mortonCode = static_cast<uint32_t>(get<0>(query) > octant->x)
+                      | (static_cast<uint32_t>(get<1>(query) > octant->y) << 1)
+                      | (static_cast<uint32_t>(get<2>(query) > octant->z) << 2);
 
   if (octant->child[mortonCode] != 0)
   {
